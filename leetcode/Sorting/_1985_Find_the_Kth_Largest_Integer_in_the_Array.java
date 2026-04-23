@@ -58,7 +58,7 @@ public class _1985_Find_the_Kth_Largest_Integer_in_the_Array {
     }
 
     //=============================================================================================
-    // Quickselect TLE
+    // Quickselect
     // Can also be done using priority queue or sorting
     public String kthLargestNumber1(String[] nums, int k) {
         return quickSelect(nums, nums.length - k, 0, nums.length - 1);
@@ -114,7 +114,7 @@ public class _1985_Find_the_Kth_Largest_Integer_in_the_Array {
     private boolean compare(String str1, String str2) {
 
         if (str1.length() == str2.length()) {
-            return str1.compareTo(str2) < 0 ? true : false;
+            return str1.compareTo(str2) <= 0 ? true : false;
         }
         return str1.length() < str2.length() ? true : false;
     }
