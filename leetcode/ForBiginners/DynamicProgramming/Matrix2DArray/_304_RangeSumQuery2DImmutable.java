@@ -109,5 +109,45 @@ public class _304_RangeSumQuery2DImmutable {
 	 * NumMatrix obj = new NumMatrix(matrix);
 	 * int param_1 = obj.sumRegion(row1,col1,row2,col2);
 	 */
+    //===========================================================================================
+    //Another Approach
+    public void  NumMatrix2(int[][] matrix) {
+        int[][] preSum = new int[matrix.length][matrix[0].length];
 
+        for (int r = 0; r < matrix.length; r++) {
+
+            for (int c = 0; c < matrix[0].length; c++) {
+                preSum[r][c] = matrix[r][c];
+
+                if (r > 0) {
+                    preSum[r][c] += preSum[r - 1][c];
+                }
+
+                if (c > 0) {
+                    preSum[r][c] += preSum[r][c - 1];
+                }
+
+                if (c > 0 && r > 0) {
+                    preSum[r][c] -= preSum[r - 1][c - 1];
+                }
+            }
+        }
+    }
+
+    public int sumRegion2(int row1, int col1, int row2, int col2, int[][] preSum) {
+        int ans = preSum[row2][col2];
+
+        if (row1 > 0) {
+            ans -= preSum[row1 - 1][col2];
+        }
+
+        if (col1 > 0) {
+            ans -= preSum[row2][col1 - 1];
+        }
+
+        if (row1 > 0 && col1 > 0) {
+            ans += preSum[row1 - 1][col1 - 1];
+        }
+        return ans;
+    }
 }
