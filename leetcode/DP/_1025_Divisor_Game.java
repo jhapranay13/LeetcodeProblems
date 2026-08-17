@@ -67,4 +67,38 @@ public class _1025_Divisor_Game {
         }
         return memo[n][alicePlay] = alicePlay == 1 ? true : false;
     }
+    // =============================================================================================
+    // Another Approch
+
+    public boolean divisorGame1(int n) {
+        Boolean[] memo = new Boolean[n + 1];
+        return recur(n, memo);
+    }
+
+    private boolean recur(int n, Boolean[] memo) {
+
+        // No valid move
+        if (n == 1) {
+            return false;
+        }
+
+        if (memo[n] != null) {
+            return memo[n];
+        }
+
+        // Try every divisor
+        for (int i = 1; i < n; i++) {
+            if (n % i != 0) {
+                continue;
+            }
+
+            // If opponent loses, current player wins
+            if (!recur(n - i, memo)) {
+                return memo[n] = true;
+            }
+        }
+
+        // No winning move exists
+        return memo[n] = false;
+    }
 }
