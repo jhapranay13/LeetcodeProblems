@@ -134,4 +134,71 @@ public class _2277_Closest_Node_to_Path_in_Tree {
         points.remove(start);
         return false;
     }
+    //=============================================================================================
+    // New Better Solution
+    private int[][] distances;
+
+    public int[] closestNode1(int n, int[][] edges, int[][] query) {
+
+        distances = new int[n][n];
+        Map<Integer, Set<Integer>> nodes = new HashMap<>();
+
+        for (int[] edge : edges) {
+            int node1 = edge[0];
+            int node2 = edge[1];
+            nodes.putIfAbsent(node1, new HashSet<>());
+            nodes.putIfAbsent(node2, new HashSet<>());
+
+            Set<Integer> set1 = nodes.get(node1);
+            set1.add(node2);
+            Set<Integer> set2 = nodes.get(node2);
+            set2.add(node1);
+        }
+
+        dfs1(nodes, 0, -1, new HashSet<>());
+
+        int len = query.length;
+        int[] res = new int[len];
+        for (int i = 0; i < len; i++) {
+            int startNode = query[i][0];
+            int endNode = query[i][1];
+            int tNode = query[i][2];
+
+            int seDistance = distances[startNode][endNode];
+            int minDist = n;
+            int minNode = -1;
+
+            for (int j = 0; j < n; j++) {
+                // if node is within the path
+                if (distances[j][startNode] + distances[j][endNode] == seDistance) {
+                    if (distances[j][tNode] < minDist) {
+                        minDist = distances[j][tNode];
+                        minNode = j;
+                    }
+                }
+            }
+            res[i] = minNode;
+        }
+
+        return res;
+    }
+
+    private void dfs1(Map<Integer, Set<Integer>> nodes, int curr, int prev, Set<Integer> visited) {
+
+        for (int v : visited) {
+            distances[v][curr] = distances[v][prev] + 1;
+            distances[curr][v] = distances[v][prev] + 1;
+        }
+
+        visited.add(curr);
+
+        if (nodes.containsKey(curr)) {
+            for (int next : nodes.get(curr)) {
+                if (!visited.contains(next)) {
+                    dfs1(nodes, next, curr, visited);
+                }
+            }
+        }
+    }
+
 }
