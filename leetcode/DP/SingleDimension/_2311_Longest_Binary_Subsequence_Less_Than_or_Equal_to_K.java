@@ -1,5 +1,6 @@
 package leetcode.DP.SingleDimension;
 
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedList;
 
@@ -212,5 +213,64 @@ public class _2311_Longest_Binary_Subsequence_Less_Than_or_Equal_to_K {
         }
         return ans;
     }
+    //=============================================================================================
+    /* DP Solution Passes all cases
+     */
+    int[][] memo;
+    int INF;
 
+    public int longestSubsequence5(String s, int k) {
+        int n = s.length();
+        INF = k + 1;
+
+        memo = new int[n][n + 1];
+
+        for (int[] row : memo) {
+            Arrays.fill(row, -1);
+        }
+
+        // Try the longest subsequence first
+        for (int len = n; len >= 0; len--) {
+            if (recur(s, 0, len) <= k) {
+                return len;
+            }
+        }
+
+        return 0;
+    }
+
+    // Minimum binary value possible by selecting
+    // exactly 'len' characters from s[index...]
+    private int recur(String s, int index, int len) {
+
+        if (len == 0) {
+            return 0;
+        }
+
+        if (index == s.length()
+                || len > s.length() - index) {
+            return INF;
+        }
+
+        if (memo[index][len] != -1) {
+            return memo[index][len];
+        }
+
+        // Option 1: Skip current character
+        int skip = recur(s, index + 1, len);
+
+        // Option 2: Include current character
+        int take = recur(s, index + 1, len - 1);
+
+        if (s.charAt(index) == '1') {
+            if (len > 30) {
+                take = INF;
+            } else {
+                long power = 1L << (len - 1);
+                take = (int) Math.min(INF, take + power);
+            }
+        }
+
+        return memo[index][len] = Math.min(skip, take);
+    }
 }
