@@ -1,6 +1,7 @@
 package leetcode.hard;
 
 import java.util.Arrays;
+import java.util.TreeMap;
 
 /**
  * There is a long and thin painting that can be represented by a number line. You are given a 0-indexed 2D integer array paint of length n, where paint[i] = [starti, endi]. This means that on the ith day you need to paint the area between starti and endi.
@@ -103,6 +104,49 @@ public class _2158_Amount_of_New_Area_Painted_Each_Day {
             ans[index] = count;
             index++;
         }
+        return ans;
+    }
+    //=============================================================================================
+    //TreeMap Solution
+    public int[] amountPainted1(int[][] paint) {
+        TreeMap<Integer, Integer> holder = new TreeMap<>();
+        int[] ans = new int[paint.length];
+        int index = 0;
+
+        for (int[] point : paint) {
+            int origStart = point[0];
+            int origEnd = point[1];
+            int area = origEnd - origStart;
+
+            int mergedStart = origStart;
+            int mergedEnd = origEnd;
+
+            Integer prevStart = holder.floorKey(origEnd);
+            while (prevStart != null) {
+                int prevEnd = holder.get(prevStart);
+
+                // No overlap (and not adjacent) with the current merged range
+                if (prevEnd < mergedStart) {
+                    break;
+                }
+
+                // Subtract exact overlap with the original [origStart, origEnd)
+                int overlapStart = Math.max(origStart, prevStart);
+                int overlapEnd = Math.min(origEnd, prevEnd);
+                if (overlapEnd > overlapStart) {
+                    area -= (overlapEnd - overlapStart);
+                }
+
+                mergedStart = Math.min(mergedStart, prevStart);
+                mergedEnd = Math.max(mergedEnd, prevEnd);
+                holder.remove(prevStart);
+
+                prevStart = holder.floorKey(mergedEnd);
+            }
+            ans[index++] = Math.max(0, area);
+            holder.put(mergedStart, mergedEnd);
+        }
+
         return ans;
     }
 }
