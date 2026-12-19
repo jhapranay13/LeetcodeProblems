@@ -1,8 +1,6 @@
 package leetcode.Arrays;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  *
@@ -84,5 +82,47 @@ public class _2009_Minimum_Number_of_Operations_to_Make_Array_Continuous {
             fast++;
         }
         return ans;
+    }
+    //=============================================================================================
+    // Binary Search
+    public int minOperations1(int[] nums) {
+        int length = nums.length;
+        Set<Integer> unique = new HashSet<>();
+
+        for(int num : nums) {
+            unique.add(num);
+        }
+        int newNums[] = new int[unique.size()];
+        int index = 0;
+
+        for(int num : unique) {
+            newNums[index++] = num;
+        }
+        Arrays.sort(newNums);
+        int ans = length;
+        for (int i = 0; i < newNums.length; i++) {
+            int leftVal = newNums[i]; // if this is leftVal calculating right value
+            int rightVal = leftVal + length - 1;
+            int insertPos = bsGreaterThan(newNums, rightVal);
+            int countRange = insertPos - i;// Checking the numbers tht should be available in the range
+            ans = Math.min(ans, length - countRange); //total length - number available in range will give the number of operaion
+        }
+        return ans;
+    }
+
+    private int bsGreaterThan(int[] newNums, int target) {
+        int lo = 0;
+        int hi = newNums.length;
+
+        while (lo < hi) {
+            int pivot = lo + (hi - lo) / 2;
+
+            if (newNums[pivot] <= target) {
+                lo = pivot + 1;
+            } else {
+                hi = pivot;
+            }
+        }
+        return lo;
     }
 }
